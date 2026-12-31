@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>霓虹绿茵：CR7 决胜射门</title>
+<style>
+  :root {
+    --bg: #050a14;
+    --panel: rgba(11, 20, 38, 0.88);
+    --line: rgba(56, 189, 248, 0.28);
+    --cyan: #22d3ee;
+    --green: #34d399;
+    --gold: #fbbf24;
+    --pink: #fb7185;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.14), transparent 45%),
+      radial-gradient(circle at 80% 90%, rgba(52, 211, 153, 0.12), transparent 40%),
+      var(--bg);
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 860px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 0 40px rgba(34, 211, 238, 0.12), 0 20px 60px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+  }
+
+  .hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(6, 12, 24, 0.72);
+  }
+
+  .title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .badge {
+    background: linear-gradient(135deg, #22d3ee, #34d399);
+    color: #03101d;
+    font-weight: 900;
+    font-size: 13px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+
+  .stats {
+    display: flex;
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .stat {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 10px;
+    padding: 5px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stat b {
+    font-size: 15px;
+    color: var(--cyan);
+  }
+
+  .stat.gold b { color: var(--gold); }
+  .stat.green b { color: var(--green); }
+
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    font-size: 12px;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    cursor: pointer;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.9);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: 0.18s ease;
+  }
+
+  button:hover {
+    border-color: var(--cyan);
+    color: #fff;
+  }
+
+  button.active {
+    background: rgba(34, 211, 238, 0.18);
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.25);
+  }
+
+  button.primary {
+    background: linear-gradient(135deg, #22d3ee, #34d399);
+    color: #03101d;
+    border: none;
+    font-weight: 800;
+    padding: 7px 14px;
+  }
+
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: #040914;
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    padding: 16px;
+  }
+
+  .modal {
+    pointer-events: auto;
+    background: rgba(6, 12, 24, 0.92);
+    border: 1px solid var(--cyan);
+    box-shadow: 0 0 32px rgba(34, 211, 238, 0.28);
+    border-radius: 16px;
+    padding: 20px 24px;
+    text-align: center;
+    max-width: 360px;
+    width: 100%;
+  }
+
+  .modal h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    color: var(--cyan);
+  }
+
+  .modal p {
+    margin: 0 0 16px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .hidden { display: none !important; }
+
+  .footer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .meter-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .meter {
+    width: 130px;
+    height: 10px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #34d399, #fbbf24, #fb7185);
+    transition: width 0.04s linear;
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <div class="hud">
+      <div class="title-wrap">
+        <span class="badge">CR7</span>
+        <h1>霓虹绿茵：决胜射门</h1>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>得分</span><b id="score">0</b></div>
+        <div class="stat green"><span>进球</span><b id="goals">0</b>/<b id="shotsTotal">5</b></div>
+        <div class="stat gold"><span>连击</span><b id="streak">0</b></div>
+        <div class="stat"><span>最高</span><b id="best">0</b></div>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="btn-group">
+        <span style="color:var(--muted);align-self:center;margin-right:2px;">难度:</span>
+        <button data-diff="easy" class="diff-btn">简单</button>
+        <button data-diff="normal" class="diff-btn active">标准</button>
+        <button data-diff="hard" class="diff-btn">传奇</button>
+      </div>
+      <div class="btn-group">
+        <span style="color:var(--muted);align-self:center;margin-right:2px;">球路:</span>
+        <button data-spin="normal" class="spin-btn active">重炮直塞</button>
+        <button data-spin="curve" class="spin-btn">弧线兜射</button>
+        <button data-spin="knuckle" class="spin-btn">电梯球</button>
+      </div>
+      <div class="btn-group">
+        <button id="muteBtn">音效: 开</button>
+        <button id="resetBtn" class="primary">重开</button>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="game" width="800" height="500"></canvas>
+      <div class="overlay" id="overlay">
+        <div class="modal">
+          <h2 id="modalTitle">CR7 决胜射门</h2>
+          <p id="modalDesc">在球门内移动鼠标瞄准，按住左键或空格键蓄力，松开射门！支持手机触屏拖拽蓄力。</p>
+          <button id="startBtn" class="primary">开始挑战</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <div class="meter-wrap">
+        <span>射门力度</span>
+        <div class="meter"><div class="meter-fill" id="powerFill"></div></div>
+        <b id="powerText" style="color:var(--text);min-width:34px;">0%</b>
+      </div>
+      <div>操作：移动鼠标/触摸球门瞄准 · 按住蓄力松开射门 · A/D 或 ←/→ 微调准星</div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+
+  const scoreEl = document.getElementById('score');
+  const goalsEl = document.getElementById('goals');
+  const shotsTotalEl = document.getElementById('shotsTotal');
+  const streakEl = document.getElementById('streak');
+  const bestEl = document.getElementById('best');
+  const powerFill = document.getElementById('powerFill');
+  const powerText = document.getElementById('powerText');
+  const overlay = document.getElementById('overlay');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalDesc = document.getElementById('modalDesc');
+  const startBtn = document.getElementById('startBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const muteBtn = document.getElementById('muteBtn');
+
+  let audioCtx = null;
+  let muted = false;
+
+  function beep(freq, dur, type = 'sine', vol = 0.08, slide = 0) {
+    if (muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), audioCtx.currentTime + dur);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  // Goal geometry
+  const goal = { x: 165, y: 78, w: 470, h: 176 };
+  const diffCfg = {
+    easy: { shots: 5, keeperSpeed: 2.3, keeperReact: 0.055, keeperWidth: 68 },
+    normal: { shots: 5, keeperSpeed: 3.3, keeperReact: 0.085, keeperWidth: 76 },
+    hard: { shots: 7, keeperSpeed: 4.4, keeperReact: 0.125, keeperWidth: 84 }
+  };
+
+  let difficulty = 'normal';
+  let spinMode = 'normal';
+  let best = Number(localStorage.getItem('cr7_neon_best') || 0);
+  bestEl.textContent = best;
+
+  let state = 'idle'; // idle | aiming | charging | flying | result | over
+  let score = 0;
+  let goals = 0;
+  let shotsTaken = 0;
+  let streak = 0;
+  let shake = 0;
+  let flashText = '';
+  let flashColor = '#22d3ee';
+  let flashTimer = 0;
+  let particles = [];
+  let keys = {};
+
+  const aim = { x: W / 2, y: goal.y + goal.h * 0.45 };
+  let power = 0;
+  let powerDir = 1;
+
+  const player = { x: 355, y: 405, kickAnim: 0, siuuuAnim: 0 };
+
+  const ball = {
+    x: 400, y: 416, z: 0, r: 12,
+    startX: 400, startY: 416,
+    targetX: 400, targetY: 160,
+    t: 0, speed: 0.025,
+    curve: 0, knuckle: 0,
+    trail: []
+  };
+
+  const keeper = {
+    x: W / 2, y: goal.y + goal.h - 28,
+    w: 76, h: 92,
+    targetX: W / 2,
+    dive: 0,
+    idlePhase: 0
+  };
+
+  function updateHUD() {
+    scoreEl.textContent = score;
+    goalsEl.textContent = goals;
+    shotsTotalEl.textContent = diffCfg[difficulty].shots;
+    streakEl.textContent = streak;
+    bestEl.textContent = best;
+    powerFill.style.width = `${Math.round(power * 100)}%`;
+    powerText.textContent = `${Math.round(power * 100)}%`;
+  }
+
+  function resetRound() {
+    ball.x = 400; ball.y = 416; ball.z = 0; ball.t = 0; ball.trail = [];
+    player.kickAnim = 0;
+    keeper.dive = 0;
+    keeper.targetX = W / 2;
+    power = 0;
+    powerDir = 1;
+    state = 'aiming';
+    updateHUD();
+  }
+
+  function startGame() {
+    score = 0;
+    goals = 0;
+    shotsTaken = 0;
+    streak = 0;
+    flashTimer = 0;
+    particles = [];
+    player.siuuuAnim = 0;
+    keeper.w = diffCfg[difficulty].keeperWidth;
+    overlay.classList.add('hidden');
+    resetRound();
+  }
+
+  function endGame() {
+    state = 'over';
+    if (score > best) {
+      best = score;
+      localStorage.setItem('cr7_neon_best', String(best));
+    }
+    updateHUD();
+    const total = diffCfg[difficulty].shots;
+    modalTitle.textContent = goals >= Math.ceil(total * 0.6) ? 'SIUUU! 决胜成功' : '比赛结束';
+    modalDesc.textContent = `总进球 ${goals}/${total} · 得分 ${score} · 最高连击 ${streak}`;
+    startBtn.textContent = '再来一局';
+    overlay.classList.remove('hidden');
+  }
+
+  function spawnParticles(x, y, color, count = 26) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 1.5 + Math.random() * 5.2;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 1.2,
+        life: 1,
+        color,
+        r: 2 + Math.random() * 3.5
+      });
+    }
+  }
+
+  function fireShot() {
+    if (state !== 'charging') return;
+    const p = Math.max(0.28, power);
+    ball.startX = 400;
+    ball.startY = 416;
+    ball.targetX = aim.x + (Math.random() - 0.5) * (p > 0.9 ? 28 : 8);
+    ball.targetY = aim.y - (p > 0.92 ? 22 : 0) + (1 - p) * 26;
+    ball.t = 0;
+    ball.speed = 0.02 + p * 0.014;
+    ball.curve = spinMode === 'curve' ? (aim.x < W / 2 ? 70 : -70) : 0;
+    ball.knuckle = spinMode === 'knuckle' ? 1 : 0;
+    ball.trail = [];
+    player.kickAnim = 1;
+    state = 'flying';
+    shotsTaken++;
+
+    // Keeper predicts with slight error
+    const err = (1 - diffCfg[difficulty].keeperReact * 4) * 90;
+    keeper.targetX = Math.max(
+      goal.x + 36,
+      Math.min(goal.x + goal.w - 36, ball.targetX + (Math.random() - 0.5) * err)
+    );
+    keeper.dive = keeper.targetX < keeper.x ? -1 : 1;
+
+    beep(160, 0.14, 'triangle', 0.12, -90);
+    updateHUD();
+  }
+
+  function resolveShot() {
+    const bx = ball.x;
+    const by = ball.y;
+
+    const inGoalX = bx > goal.x + 6 && bx < goal.x + goal.w - 6;
+    const inGoalY = by > goal.y + 6 && by < goal.y + goal.h;
+    const hitPost =
+      (Math.abs(bx - goal.x) <= 10 || Math.abs(bx - (goal.x + goal.w)) <= 10) &&
+      by >= goal.y - 4 && by <= goal.y + goal.h + 4 ||
+      (Math.abs(by - goal.y) <= 10 && bx >= goal.x - 4 && bx <= goal.x + goal.w + 4);
+
+    const kHalfW = keeper.w * 0.52;
+    const saved =
+      inGoalX && inGoalY &&
+      Math.abs(bx - keeper.x) < kHalfW &&
+      by > goal.y + 22;
+
+    if (hitPost && !saved) {
+      streak = 0;
+      shake = 12;
+      flashText = '击中门柱!';
+      flashColor = '#fbbf24';
+      flashTimer = 1.1;
+      spawnParticles(bx, by, '#fbbf24', 24);
+      beep(320, 0.22, 'square', 0.08, -140);
+    } else if (saved) {
+      streak = 0;
+      shake = 8;
+      flashText = '门将神扑!';
+      flashColor = '#fb7185';
+      flashTimer = 1.1;
+      spawnParticles(bx, by, '#fb7185', 22);
+      beep(210, 0.25, 'sawtooth', 0.08, -100);
+    } else if (inGoalX && inGoalY) {
+      goals++;
+      streak++;
+      const cornerBonus = (bx < goal.x + 88 || bx > goal.x + goal.w - 88) && by < goal.y + 72 ? 50 : 0;
+      const spinBonus = spinMode !== 'normal' ? 20 : 0;
+      const gain = 100 + cornerBonus + spinBonus + (streak - 1) * 25;
+      score += gain;
+      player.siuuuAnim = 1.2;
+      shake = 10;
+      flashText = cornerBonus ? `世界波! +${gain}` : `SIUUU! 进球 +${gain}`;
+      flashColor = '#34d399';
+      flashTimer = 1.25;
+      spawnParticles(bx, by, '#34d399', 36);
+      spawnParticles(bx, by, '#22d3ee', 20);
+      beep(440, 0.14, 'triangle', 0.09, 220);
+      setTimeout(() => beep(660, 0.22, 'triangle', 0.09, 180), 90);
+    } else {
+      streak = 0;
+      flashText = '打飞了!';
+      flashColor = '#94a3b8';
+      flashTimer = 1.0;
+      beep(140, 0.25, 'sine', 0.07, -60);
+    }
+
+    state = 'result';
+    updateHUD();
+    setTimeout(() => {
+      if (shotsTaken >= diffCfg[difficulty].shots) {
+        endGame();
+      } else {
+        resetRound();
+      }
+    }, 1150);
+  }
+
+  function update() {
+    if (shake > 0) shake *= 0.86;
+    if (flashTimer > 0) flashTimer = Math.max(0, flashTimer - 0.016);
+    if (player.kickAnim > 0) player.kickAnim = Math.max(0, player.kickAnim - 0.06);
+    if (player.siuuuAnim > 0) player.siuuuAnim = Math.max(0, player.siuuuAnim - 0.02);
+
+    // Keyboard aim tweak
+    if (state === 'aiming' || state === 'charging') {
+      if (keys['ArrowLeft'] || keys['KeyA']) aim.x = Math.max(goal.x - 16, aim.x - 4.5);
+      if (keys['ArrowRight'] || keys['KeyD']) aim.x = Math.min(goal.x + goal.w + 16, aim.x + 4.5);
+      if (keys['ArrowUp'] || keys['KeyW']) aim.y = Math.max(goal.y - 12, aim.y - 4.0);
+      if (keys['ArrowDown'] || keys['KeyS']) aim.y = Math.min(goal.y + goal.h + 10, aim.y + 4.0);
+    }
+
+    if (state === 'charging') {
+      power += 0.022 * powerDir;
+      if (power >= 1) { power = 1; powerDir = -1; }
+      if (power <= 0.15) { power = 0.15; powerDir = 1; }
+      updateHUD();
+    }
+
+    // Keeper movement
+    keeper.idlePhase += 0.05;
+    if (state === 'aiming' || state === 'charging' || state === 'idle') {
+      keeper.x += (W / 2 + Math.sin(keeper.idlePhase) * 90 - keeper.x) * 0.04;
+    } else if (state === 'flying') {
+      const sp = diffCfg[difficulty].keeperSpeed;
+      const dx = keeper.targetX - keeper.x;
+      keeper.x += Math.sign(dx) * Math.min(Math.abs(dx), sp * 1.45);
+    }
+
+    if (state === 'flying') {
+      ball.t += ball.speed;
+      const t = Math.min(1, ball.t);
+      const curveOffset = Math.sin(t * Math.PI) * ball.curve;
+      const knuckleOffset = ball.knuckle ? Math.sin(t * Math.PI * 5) * 14 * (1 - t * 0.3) : 0;
+      ball.x = ball.startX + (ball.targetX - ball.startX) * t + curveOffset + knuckleOffset;
+      ball.y = ball.startY + (ball.targetY - ball.startY) * t - Math.sin(t * Math.PI) * 58;
+      ball.r = 12 - t * 4.5;
+      ball.trail.push({ x: ball.x, y: ball.y, r: ball.r });
+      if (ball.trail.length > 14) ball.trail.shift();
+
+      if (t >= 1) {
+        resolveShot();
+      }
+    }
+
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.12;
+      p.life -= 0.025;
+    });
+    particles = particles.filter(p => p.life > 0);
+  }
+
+  function drawPitch() {
+    // Night sky
+    const sky = ctx.createLinearGradient(0, 0, 0, 250);
+    sky.addColorStop(0, '#040914');
+    sky.addColorStop(1, '#0b1930');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, 250);
+
+    // Stadium glow lights
+    for (let i = 0; i < 4; i++) {
+      const lx = 110 + i * 195;
+      const rad = ctx.createRadialGradient(lx, 20, 4, lx, 20, 120);
+      rad.addColorStop(0, 'rgba(34,211,238,0.22)');
+      rad.addColorStop(1, 'rgba(34,211,238,0)');
+      ctx.fillStyle = rad;
+      ctx.beginPath();
+      ctx.arc(lx, 20, 120, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Pitch
+    const grass = ctx.createLinearGradient(0, 240, 0, H);
+    grass.addColorStop(0, '#06261d');
+    grass.addColorStop(1, '#09392a');
+    ctx.fillStyle = grass;
+    ctx.fillRect(0, 240, W, H - 240);
+
+    // Neon pitch stripes
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.16)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 7; i++) {
+      const y = 265 + i * 38;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+
+    // Penalty box perspective lines
+    ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(110, 248);
+    ctx.lineTo(690, 248);
+    ctx.lineTo(790, 495);
+    ctx.lineTo(10, 495);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Penalty spot
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.ellipse(400, 418, 7, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawGoal() {
+    // Net background
+    ctx.fillStyle = 'rgba(2, 6, 16, 0.58)';
+    ctx.fillRect(goal.x, goal.y, goal.w, goal.h);
+
+    // Net grid
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+    ctx.lineWidth = 1;
+    for (let x = goal.x; x <= goal.x + goal.w; x += 22) {
+      ctx.beginPath();
+      ctx.moveTo(x, goal.y);
+      ctx.lineTo(x, goal.y + goal.h);
+      ctx.stroke();
+    }
+    for (let y = goal.y; y <= goal.y + goal.h; y += 22) {
+      ctx.beginPath();
+      ctx.moveTo(goal.x, y);
+      ctx.lineTo(goal.x + goal.w, y);
+      ctx.stroke();
+    }
+
+    // Watermark "折扇" at bottom-right inside goal (low opacity, clearly readable)
+    ctx.save();
+    ctx.font = 'bold 28px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(5, 10, 20, 0.42)';
+    ctx.shadowColor = 'rgba(34, 211, 238, 0.55)';
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.30)';
+    ctx.strokeText('折扇', goal.x + goal.w - 14, goal.y + goal.h - 10);
+    ctx.fillText('折扇', goal.x + goal.w - 14, goal.y + goal.h - 10);
+    ctx.restore();
+
+    // Neon goal posts
+    ctx.save();
+    ctx.strokeStyle = '#e0f2fe';
+    ctx.lineWidth = 8;
+    ctx.shadowColor = '#22d3ee';
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.moveTo(goal.x, goal.y + goal.h);
+    ctx.lineTo(goal.x, goal.y);
+    ctx.lineTo(goal.x + goal.w, goal.y);
+    ctx.lineTo(goal.x + goal.w, goal.y + goal.h);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawKeeper() {
+    ctx.save();
+    ctx.translate(keeper.x, keeper.y);
+    const tilt = state === 'flying' || state === 'result' ? keeper.dive * 0.35 : 0;
+    ctx.rotate(tilt);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    ctx.beginPath();
+    ctx.ellipse(0, 26, 30, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Body (neon orange/pink jersey)
+    ctx.fillStyle = '#fb7185';
+    ctx.fillRect(-18, -32, 36, 42);
+    // Arms
+    ctx.strokeStyle = '#fb7185';
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-18, -22);
+    ctx.lineTo(-34, -10);
+    ctx.moveTo(18, -22);
+    ctx.lineTo(34, -10);
+    ctx.stroke();
+    // Gloves
+    ctx.fillStyle = '#22d3ee';
+    ctx.beginPath();
+    ctx.arc(-36, -8, 7, 0, Math.PI * 2);
+    ctx.arc(36, -8, 7, 0, Math.PI * 2);
+    ctx.fill();
+    // Head
+    ctx.fillStyle = '#f1c27d';
+    ctx.beginPath();
+    ctx.arc(0, -44, 12, 0, Math.PI * 2);
+    ctx.fill();
+    // Legs
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(-8, 10);
+    ctx.lineTo(-10, 28);
+    ctx.moveTo(8, 10);
+    ctx.lineTo(10, 28);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCR7() {
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    const jumpY = player.siuuuAnim > 0 ? -Math.abs(Math.sin(player.siuuuAnim * Math.PI * 2)) * 22 : 0;
+    ctx.translate(0, jumpY);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(0, 52 - jumpY, 26, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Jersey (dark red / Portugal neon vibe)
+    ctx.fillStyle = '#b91c1c';
+    ctx.fillRect(-16, -24, 32, 40);
+    // Number 7
+    ctx.fillStyle = '#fde047';
+    ctx.font = '900 18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('7', 0, 2);
+
+    // Shorts
+    ctx.fillStyle = '#065f46';
+    ctx.fillRect(-15, 16, 30, 14);
+
+    // Head + hair
+    ctx.fillStyle = '#e0ac69';
+    ctx.beginPath();
+    ctx.arc(0, -37, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#111827';
+    ctx.beginPath();
+    ctx.arc(0, -40, 11, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    // Kicking leg
+    const swing = player.kickAnim > 0 ? Math.sin(player.kickAnim * Math.PI) * 28 : 0;
+    ctx.strokeStyle = '#e0ac69';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-7, 28);
+    ctx.lineTo(-10, 50);
+    ctx.moveTo(7, 28);
+    ctx.lineTo(14 + swing * 0.6, 48 - swing * 0.5);
+    ctx.stroke();
+
+    // Arms (SIUUU pose on goal)
+    ctx.strokeStyle = '#b91c1c';
+    ctx.lineWidth = 7;
+    if (player.siuuuAnim > 0) {
+      ctx.beginPath();
+      ctx.moveTo(-16, -16);
+      ctx.lineTo(-34, 8);
+      ctx.moveTo(16, -16);
+      ctx.lineTo(34, 8);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(-16, -16);
+      ctx.lineTo(-26, 2);
+      ctx.moveTo(16, -16);
+      ctx.lineTo(28, -2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawBall() {
+    // Trail
+    ball.trail.forEach((tr, i) => {
+      const a = (i + 1) / ball.trail.length;
+      ctx.fillStyle = `rgba(34, 211, 238, ${a * 0.35})`;
+      ctx.beginPath();
+      ctx.arc(tr.x, tr.y, tr.r * a * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Ball
+    ctx.save();
+    ctx.shadowColor = '#22d3ee';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawAim() {
+    if (state !== 'aiming' && state !== 'charging') return;
+    ctx.save();
+    const r = state === 'charging' ? 12 + (1 - power) * 14 : 18;
+    ctx.strokeStyle = state === 'charging' ? '#fbbf24' : '#22d3ee';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(aim.x, aim.y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(aim.x - r - 6, aim.y);
+    ctx.lineTo(aim.x + r + 6, aim.y);
+    ctx.moveTo(aim.x, aim.y - r - 6);
+    ctx.lineTo(aim.x, aim.y + r + 6);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.save();
+    if (shake > 0.5) {
+      ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+    }
+    drawPitch();
+    drawGoal();
+    drawKeeper();
+    drawCR7();
+    drawBall();
+    drawAim();
+
+    particles.forEach(p => {
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    if (flashTimer > 0) {
+      ctx.save();
+      ctx.font = '900 34px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = flashColor;
+      ctx.shadowColor = flashColor;
+      ctx.shadowBlur = 18;
+      ctx.fillText(flashText, W / 2, 168);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function loop() {
+    update();
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  function getCanvasPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (clientX - rect.left) * (W / rect.width),
+      y: (clientY - rect.top) * (H / rect.height)
+    };
+  }
+
+  function moveAim(e) {
+    const pos = getCanvasPos(e);
+    aim.x = Math.max(goal.x - 16, Math.min(goal.x + goal.w + 16, pos.x));
+    aim.y = Math.max(goal.y - 12, Math.min(goal.y + goal.h + 10, pos.y));
+  }
+
+  canvas.addEventListener('mousemove', moveAim);
+  canvas.addEventListener('mousedown', (e) => {
+    moveAim(e);
+    if (state === 'aiming') state = 'charging';
+  });
+  window.addEventListener('mouseup', () => {
+    if (state === 'charging') fireShot();
+  });
+
+  canvas.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    moveAim(e);
+    if (state === 'aiming') state = 'charging';
+  }, { passive: false });
+  canvas.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    moveAim(e);
+  }, { passive: false });
+  canvas.addEventListener('touchend', (e) => {
+    e.preventDefault();
+    if (state === 'charging') fireShot();
+  }, { passive: false });
+
+  window.addEventListener('keydown', (e) => {
+    keys[e.code] = true;
+    if (e.code === 'Space' && !e.repeat) {
+      e.preventDefault();
+      if (state === 'aiming') state = 'charging';
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    keys[e.code] = false;
+    if (e.code === 'Space' && state === 'charging') {
+      fireShot();
+    }
+  });
+
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      difficulty = btn.dataset.diff;
+      startGame();
+    });
+  });
+
+  document.querySelectorAll('.spin-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.spin-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      spinMode = btn.dataset.spin;
+    });
+  });
+
+  muteBtn.addEventListener('click', () => {
+    muted = !muted;
+    muteBtn.textContent = muted ? '音效: 关' : '音效: 开';
+  });
+
+  startBtn.addEventListener('click', startGame);
+  resetBtn.addEventListener('click', startGame);
+
+  updateHUD();
+  loop();
+})();
+</script>
+</body>
+</html>
