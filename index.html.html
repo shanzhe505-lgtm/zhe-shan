@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>霓虹绿茵：CR7 决胜射门</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    :root {
+      --pitch-bg: #050a14;
+      --panel-bg: rgba(10, 19, 36, 0.8);
+      --panel-border: rgba(148, 163, 184, 0.16);
+      --neon-cyan: #22d3ee;
+      --neon-lime: #a3e635;
+      --neon-gold: #fbbf24;
+      --neon-rose: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--pitch-bg);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(34, 211, 238, 0.14), transparent 36%),
+        radial-gradient(circle at 82% 16%, rgba(163, 230, 53, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 88%, rgba(251, 191, 36, 0.08), transparent 45%);
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 18px 42px -20px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .arcade-btn {
+      transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 150ms ease,
+                  background-color 150ms ease,
+                  border-color 150ms ease,
+                  opacity 150ms ease;
+    }
+
+    .arcade-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .arcade-btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    .arcade-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-cr7 {
+      background: linear-gradient(135deg, #a3e635 0%, #22d3ee 60%, #fbbf24 100%);
+      box-shadow: 0 8px 26px -4px rgba(34, 211, 238, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-cr7:hover:not(:disabled) {
+      box-shadow: 0 10px 30px -2px rgba(163, 230, 53, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    #pitchCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    @keyframes celebrationPop {
+      0% { transform: scale(0.75) translateY(8px); opacity: 0; }
+      65% { transform: scale(1.05) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .celebration-pop {
+      animation: celebrationPop 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center px-2.5 py-2.5 sm:px-5 sm:py-4">
+  <div class="w-full max-w-4xl flex flex-col gap-2.5 sm:gap-3">
+    <!-- 顶部栏：CR7 标识、难度切换、模式切换、音效开关 -->
+    <header class="glass-panel rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3">
+        <!-- CR7 7号霓虹徽章 -->
+        <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-lime-400/20 via-cyan-400/20 to-amber-400/20 border border-lime-400/50 flex items-center justify-center shrink-0">
+          <span class="text-base sm:text-lg font-black italic tracking-tighter bg-gradient-to-br from-lime-300 via-cyan-300 to-amber-300 bg-clip-text text-transparent">
+            7
+          </span>
+          <span class="absolute -bottom-1 -right-1 px-1 rounded bg-slate-950 border border-cyan-400/50 text-[9px] font-extrabold text-cyan-300 tracking-wider">
+            CR7
+          </span>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-black tracking-tight bg-gradient-to-r from-lime-300 via-cyan-300 to-amber-300 bg-clip-text text-transparent">
+              霓虹绿茵：CR7 决胜射门
+            </h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-lime-400/15 text-lime-300 border border-lime-400/35">
+              SIUUU ARCADE
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400">
+            鼠标/触屏点选球门瞄准 · 滑动/方向键微调 · 空格或点击射门
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- 赛制模式：10球决胜 / 60秒限时 -->
+        <div class="inline-flex rounded-xl bg-slate-950/80 p-1 border border-slate-700/70" role="group" aria-label="赛制模式">
+          <button type="button" data-mode="shots" class="mode-btn arcade-btn px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">
+            10球决胜
+          </button>
+          <button type="button" data-mode="timed" class="mode-btn arcade-btn px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">
+            60s限时
+          </button>
+        </div>
+
+        <!-- 难度选择：休闲 / 职业 / 传奇 -->
+        <div class="inline-flex rounded-xl bg-slate-950/80 p-1 border border-slate-700/70" role="group" aria-label="难度选择">
+          <button type="button" data-diff="casual" class="diff-btn arcade-btn px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">
+            休闲
+          </button>
+          <button type="button" data-diff="pro" class="diff-btn arcade-btn px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">
+            职业
+          </button>
+          <button type="button" data-diff="legend" class="diff-btn arcade-btn px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">
+            传奇
+          </button>
+        </div>
+
+        <!-- 音效开关 -->
+        <button
+          id="muteBtn"
+          type="button"
+          class="arcade-btn p-2 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-700/70 text-slate-200 cursor-pointer"
+          title="切换音效"
+          aria-label="切换音效"
+        >
+          <svg id="soundOnIcon" class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundOffIcon" class="w-4 h-4 text-rose-400 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <!-- 重开按钮 -->
+        <button
+          id="restartBtn"
+          type="button"
+          class="arcade-btn px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/70 text-[11px] sm:text-xs font-semibold text-slate-200 cursor-pointer"
+          title="重新开始 (R)"
+        >
+          重开
+        </button>
+      </div>
+    </header>
+
+    <!-- HUD 数据栏：得分、连击、最高分、剩余球数/时间 -->
+    <section class="grid grid-cols-4 gap-2 sm:gap-3">
+      <div class="glass-panel rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5">
+        <div class="text-[10px] sm:text-xs font-medium text-slate-400">当前得分</div>
+        <div id="scoreHud" class="text-lg sm:text-2xl font-black text-lime-300 tabular-nums mt-0.5">0</div>
+      </div>
+
+      <div class="glass-panel rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5">
+        <div class="text-[10px] sm:text-xs font-medium text-slate-400">连击 STREAK</div>
+        <div class="flex items-baseline gap-1.5 mt-0.5">
+          <span id="streakHud" class="text-lg sm:text-2xl font-black text-amber-300 tabular-nums">0</span>
+          <span id="multBadge" class="text-[10px] sm:text-xs font-bold px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 border border-amber-400/30 tabular-nums">
+            1.0x
+          </span>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5">
+        <div class="text-[10px] sm:text-xs font-medium text-slate-400">最高纪录</div>
+        <div class="flex items-baseline gap-1.5 mt-0.5">
+          <span id="bestHud" class="text-lg sm:text-2xl font-black text-cyan-300 tabular-nums">0</span>
+          <span id="newBestTag" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-400/20 text-cyan-200 border border-cyan-400/40">
+            NEW
+          </span>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5">
+        <div id="remainLabel" class="text-[10px] sm:text-xs font-medium text-slate-400">剩余射门</div>
+        <div id="remainHud" class="text-lg sm:text-2xl font-black text-white tabular-nums mt-0.5">10</div>
+      </div>
+    </section>
+
+    <!-- 主球场画布容器 -->
+    <main class="glass-panel rounded-3xl p-2 sm:p-3 relative">
+      <div id="canvasBox" class="relative w-full aspect-[16/10] max-h-[56vh] sm:max-h-[60vh] mx-auto rounded-2xl overflow-hidden bg-slate-950 border border-slate-800/90">
+        <canvas id="pitchCanvas"></canvas>
+
+        <!-- 庆祝/结果瞬态横幅 -->
+        <div
+          id="callOutBanner"
+          class="pointer-events-none hidden absolute top-3 sm:top-4 left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 sm:px-5 sm:py-2 rounded-2xl bg-slate-950/85 backdrop-blur-md border border-lime-400/50 shadow-xl text-center"
+        >
+          <div id="callOutMain" class="text-sm sm:text-lg font-black tracking-wide text-lime-300">
+            SIUUU! 世界波破门!
+          </div>
+          <div id="callOutSub" class="text-[11px] sm:text-xs font-semibold text-amber-300 tabular-nums">
+            +150 分 · 死角精准制导
+          </div>
+        </div>
+
+        <!-- 开始 / 结算浮层 -->
+        <div
+          id="overlayModal"
+          class="absolute inset-0 bg-slate-950/82 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 text-center z-20"
+        >
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-lime-400/15 text-lime-300 border border-lime-400/35 mb-2">
+            <span>#7 CRISTIANO RONALDO</span>
+            <span class="text-cyan-300">·</span>
+            <span id="overlayModeTag">10球决胜</span>
+          </div>
+
+          <h2 id="overlayTitle" class="text-2xl sm:text-4xl font-black tracking-tight text-white mb-1.5">
+            霓虹绿茵：CR7 决胜射门
+          </h2>
+
+          <p id="overlayDesc" class="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed mb-4">
+            在球门内点选或滑动准星，搭配跳动力度条与<span class="text-cyan-300 font-semibold">弧线/电梯球</span>戏耍门将；命中<span class="text-amber-300 font-semibold">上死角/下死角</span>可获额外高分！
+          </p>
+
+          <!-- 结算统计卡片 -->
+          <div id="summaryGrid" class="hidden grid-cols-3 gap-2.5 w-full max-w-sm mb-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+            <div>
+              <div class="text-[10px] text-slate-400">总得分</div>
+              <div id="sumScore" class="text-lg sm:text-xl font-black text-lime-300 tabular-nums">0</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">进球数</div>
+              <div id="sumGoals" class="text-lg sm:text-xl font-black text-cyan-300 tabular-nums">0</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">最高连击</div>
+              <div id="sumStreak" class="text-lg sm:text-xl font-black text-amber-300 tabular-nums">0</div>
+            </div>
+          </div>
+
+          <button
+            id="playStartBtn"
+            type="button"
+            class="arcade-btn btn-cr7 px-7 py-3 rounded-2xl text-sm sm:text-base font-black text-slate-950 tracking-wide cursor-pointer"
+          >
+            开始决胜射门
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 底部操作台：力度条、旋球/电梯球切换、方向微调与主射门按钮 -->
+    <section class="glass-panel rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 sm:gap-3">
+      <!-- 左侧：力度条 + 球路特效开关 -->
+      <div class="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div class="flex-1">
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <span class="font-semibold text-slate-300">射门力度条</span>
+            <span id="powerReadout" class="font-bold text-lime-300 tabular-nums">65%</span>
+          </div>
+          <div class="relative h-3.5 rounded-full bg-slate-950 border border-slate-700/80 overflow-hidden">
+            <!-- 甜蜜点高亮区（65%~92%） -->
+            <div
+              class="absolute top-0 bottom-0 bg-lime-400/20 border-x border-lime-300/40"
+              style="left: 65%; width: 27%;"
+              title="黄金力量区"
+            ></div>
+            <div
+              id="powerFill"
+              class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-lime-400 to-amber-400 transition-[width] duration-75"
+              style="width: 65%;"
+            ></div>
+          </div>
+        </div>
+
+        <!-- 弧线 / 电梯球切换 -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="curveBtn"
+            type="button"
+            class="arcade-btn px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900/90 text-slate-300 hover:text-white cursor-pointer"
+            title="开启后球路将带明显弧线绕过门将"
+          >
+            弧线球: 关
+          </button>
+          <button
+            id="knuckleBtn"
+            type="button"
+            class="arcade-btn px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900/90 text-slate-300 hover:text-white cursor-pointer"
+            title="CR7 招牌电梯球：中段下坠飘忽，爆射加分"
+          >
+            电梯球: 关
+          </button>
+        </div>
+      </div>
+
+      <!-- 右侧：键盘/触屏方向微调 + 射门/下一球按钮 -->
+      <div class="flex items-center justify-between md:justify-end gap-2 shrink-0">
+        <div class="inline-flex items-center gap-1">
+          <button type="button" data-nudge="LEFT" aria-label="瞄准偏左" class="nudge-btn arcade-btn p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button type="button" data-nudge="UP" aria-label="瞄准偏高" class="nudge-btn arcade-btn p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+          </button>
+          <button type="button" data-nudge="DOWN" aria-label="瞄准偏低" class="nudge-btn arcade-btn p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <button type="button" data-nudge="RIGHT" aria-label="瞄准偏右" class="nudge-btn arcade-btn p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+
+        <button
+          id="shootActionBtn"
+          type="button"
+          class="arcade-btn btn-cr7 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black text-slate-950 tracking-wide cursor-pointer"
+        >
+          起脚射门 (Space)
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * 《霓虹绿茵：CR7 决胜射门》单文件街机游戏
+     * 核心特性：
+     * - 暗夜霓虹球场透视与动态光影、球网形变/震动、CR7 7号球衣跑动与助跑射门动画
+     * - 瞄准准星支持鼠标/触屏直接点选或拖拽，也支持方向键/WASD微调
+     * - 动态跳动力度条（黄金区加分，过低/过高影响球速与落点）
+     * - 弧线球（Curve）与 CR7 招牌电梯球（Knuckle）切换
+     * - 门将根据难度、瞄准位置、球速与旋球进行扑救反应与动画插值
+     * - 门柱碰撞检测、金属撞击音效、顿帧（Hit-Stop）、屏幕震动、尾迹与进球粒子爆发
+     * - 10球决胜与60秒限时两种赛制，休闲/职业/传奇三档难度，最高分持久化
+     */
+    (function () {
+      'use strict';
+
+      // -------------------- 常量配置 --------------------
+      const STORAGE_BEST_PREFIX = 'cr7_neon_shootout_best_v1_';
+      const TOTAL_SHOTS = 10;
+      const TIMED_SECONDS = 60;
+
+      const DIFF_CONFIG = {
+        casual: {
+          label: '休闲',
+          keeperReaction: 0.42,
+          keeperReach: 0.78,
+          keeperDiveSpeed: 0.11,
+          powerOscSpeed: 0.0022,
+          scoreMult: 1.0
+        },
+        pro: {
+          label: '职业',
+          keeperReaction: 0.68,
+          keeperReach: 0.96,
+          keeperDiveSpeed: 0.155,
+          powerOscSpeed: 0.0029,
+          scoreMult: 1.35
+        },
+        legend: {
+          label: '传奇',
+          keeperReaction: 0.88,
+          keeperReach: 1.12,
+          keeperDiveSpeed: 0.2,
+          powerOscSpeed: 0.0036,
+          scoreMult: 1.8
+        }
+      };
+
+      // 球门在逻辑画布（1000 x 625）中的归一化与像素坐标定义
+      const LOGIC_W = 1000;
+      const LOGIC_H = 625;
+      const GOAL_RECT = {
+        x: 270,
+        y: 118,
+        w: 460,
+        h: 215
+      };
+      const SPOT_POS = {
+        x: 500,
+        y: 530
+      };
+
+      // -------------------- Web Audio 音效合成器 --------------------
+      class StadiumAudio {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+
+        loadMute() {
+          try {
+            this.muted = localStorage.getItem('cr7_neon_muted_v1') === 'true';
+          } catch (_) {
+            this.muted = false;
+          }
+          this.syncIcon();
+        }
+
+        toggleMute() {
+          this.muted = !this.muted;
+          try {
+            localStorage.setItem('cr7_neon_muted_v1', String(this.muted));
+          } catch (_) {}
+          this.syncIcon();
+          if (!this.muted) {
+            this.playTick(660);
+          }
+        }
+
+        syncIcon() {
+          soundOnIcon.classList.toggle('hidden', this.muted);
+          soundOffIcon.classList.toggle('hidden', !this.muted);
+        }
+
+        ensureCtx() {
+          if (this.muted) return null;
+          try {
+            if (!this.ctx) {
+              const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+              if (AudioContextClass) {
+                this.ctx = new AudioContextClass();
+              }
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+            return this.ctx;
+          } catch (_) {
+            return null;
+          }
+        }
+
+        playTick(freq = 440) {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.08, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+
+        playWhistle() {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          const gain = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(2720, now);
+          osc.frequency.exponentialRampToValueAtTime(2950, now + 0.14);
+          osc.frequency.exponentialRampToValueAtTime(2640, now + 0.34);
+
+          // 哨子颤音
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(38, now);
+          lfoGain.gain.setValueAtTime(75, now);
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.11, now + 0.02);
+          gain.gain.setValueAtTime(0.1, now + 0.24);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          lfo.start(now);
+          osc.start(now);
+          lfo.stop(now + 0.37);
+          osc.stop(now + 0.37);
+        }
+
+        playKick(powerRatio = 0.75, special = false) {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          // 足球沉闷低频击球感
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          const startFreq = 135 + powerRatio * 65;
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(38, now + 0.16);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.26, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.19);
+
+          // 旋球/电梯球附加高频破风声
+          if (special) {
+            const whoosh = ctx.createOscillator();
+            const wGain = ctx.createGain();
+            whoosh.type = 'triangle';
+            whoosh.frequency.setValueAtTime(520, now);
+            whoosh.frequency.exponentialRampToValueAtTime(1180, now + 0.18);
+            wGain.gain.setValueAtTime(0.001, now);
+            wGain.gain.linearRampToValueAtTime(0.09, now + 0.03);
+            wGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+            whoosh.connect(wGain);
+            wGain.connect(ctx.destination);
+            whoosh.start(now);
+            whoosh.stop(now + 0.21);
+          }
+        }
+
+        playPostClang() {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const freqs = [690, 1145, 1690, 2380];
+          freqs.forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(f, now);
+            osc.frequency.exponentialRampToValueAtTime(f * 0.96, now + 0.35);
+
+            const peak = 0.13 / (idx + 1);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(peak, now + 0.005);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.38);
+          });
+        }
+
+        playSave() {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.exponentialRampToValueAtTime(95, now + 0.16);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.11, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        }
+
+        playGoalCheer() {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          // 欢快进球和弦琶音
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const start = now + i * 0.065;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.13, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.34);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.36);
+          });
+        }
+      }
+
+      // -------------------- DOM 元素引用 --------------------
+      const canvas = document.getElementById('pitchCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasBox = document.getElementById('canvasBox');
+
+      const scoreHud = document.getElementById('scoreHud');
+      const streakHud = document.getElementById('streakHud');
+      const multBadge = document.getElementById('multBadge');
+      const bestHud = document.getElementById('bestHud');
+      const newBestTag = document.getElementById('newBestTag');
+      const remainLabel = document.getElementById('remainLabel');
+      const remainHud = document.getElementById('remainHud');
+
+      const powerFill = document.getElementById('powerFill');
+      const powerReadout = document.getElementById('powerReadout');
+      const curveBtn = document.getElementById('curveBtn');
+      const knuckleBtn = document.getElementById('knuckleBtn');
+      const shootActionBtn = document.getElementById('shootActionBtn');
+      const restartBtn = document.getElementById('restartBtn');
+      const muteBtn = document.getElementById('muteBtn');
+      const soundOnIcon = document.getElementById('soundOnIcon');
+      const soundOffIcon = document.getElementById('soundOffIcon');
+
+      const callOutBanner = document.getElementById('callOutBanner');
+      const callOutMain = document.getElementById('callOutMain');
+      const callOutSub = document.getElementById('callOutSub');
+
+      const overlayModal = document.getElementById('overlayModal');
+      const overlayModeTag = document.getElementById('overlayModeTag');
+      const overlayTitle = document.getElementById('overlayTitle');
+      const overlayDesc = document.getElementById('overlayDesc');
+      const summaryGrid = document.getElementById('summaryGrid');
+      const sumScore = document.getElementById('sumScore');
+      const sumGoals = document.getElementById('sumGoals');
+      const sumStreak = document.getElementById('sumStreak');
+      const playStartBtn = document.getElementById('playStartBtn');
+
+      const modeButtons = document.querySelectorAll('.mode-btn');
+      const diffButtons = document.querySelectorAll('.diff-btn');
+      const nudgeButtons = document.querySelectorAll('.nudge-btn');
+
+      // -------------------- 游戏状态 --------------------
+      const sound = new StadiumAudio();
+
+      const state = {
+        phase: 'START', // 'START' | 'AIMING' | 'FLYING' | 'RESULT' | 'FINISHED'
+        mode: 'shots',   // 'shots' | 'timed'
+        difficulty: 'pro',
+
+        // 计分与赛制
+        score: 0,
+        goals: 0,
+        streak: 0,
+        maxStreak: 0,
+        bestScore: 0,
+        isNewBest: false,
+        shotsTaken: 0,
+        timeLeftMs: TIMED_SECONDS * 1000,
+
+        // 瞄准与球路选项（归一化坐标：aimX in [0.06, 0.94], aimY in [0.1, 0.92]）
+        aimX: 0.82,
+        aimY: 0.24,
+        isDraggingAim: false,
+        curveEnabled: false,
+        knuckleEnabled: false,
+
+        // 力度条振荡（0 ~ 1）
+        power: 0.76,
+        powerDir: 1,
+        powerLocked: false,
+
+        // 足球飞行与轨迹物理
+        ball: {
+          x: SPOT_POS.x,
+          y: SPOT_POS.y,
+          z: 0, // 0 贴地，1 接近球门高度
+          startX: SPOT_POS.x,
+          startY: SPOT_POS.y,
+          targetX: 660,
+          targetY: 170,
+          progress: 0,
+          duration: 540,
+          radius: 13,
+          spin: 0,
+          trail: []
+        },
+
+        // CR7 球员动画状态
+        cr7: {
+          x: SPOT_POS.x - 56,
+          y: SPOT_POS.y + 42,
+          runCycle: 0,
+          kickAnim: 0,
+          celebrateAnim: 0
+        },
+
+        // 门将状态
+        keeper: {
+          x: 500,
+          y: 285,
+          startX: 500,
+          startY: 285,
+          targetX: 500,
+          targetY: 285,
+          diveProgress: 0,
+          diveDir: 0, // -1 左扑，0 中立，1 右扑
+          gloveSpread: 0
+        },
+
+        // 视觉特效
+        hitStopMs: 0,
+        shakeMagnitude: 0,
+        netRipple: 0,
+        netRippleX: 500,
+        netRippleY: 220,
+        particles: [],
+        bannerTimeout: null,
+        resultTimeout: null,
+        lastFrameTime: 0,
+        scale: 1
+      };
+
+      // -------------------- 最高分与偏好读取 --------------------
+      function getBestKey() {
+        return `${STORAGE_BEST_PREFIX}${state.mode}_${state.difficulty}`;
+      }
+
+      function loadBestScore() {
+        try {
+          const val = parseInt(localStorage.getItem(getBestKey()) || '0', 10);
+          state.bestScore = Number.isFinite(val) && val > 0 ? val : 0;
+        } catch (_) {
+          state.bestScore = 0;
+        }
+        state.isNewBest = false;
+      }
+
+      function saveBestScore() {
+        try {
+          localStorage.setItem(getBestKey(), String(state.bestScore));
+        } catch (_) {}
+      }
+
+      function updateHud() {
+        scoreHud.textContent = String(state.score);
+        streakHud.textContent = String(state.streak);
+        bestHud.textContent = String(state.bestScore);
+        newBestTag.classList.toggle('hidden', !state.isNewBest);
+
+        const diffMult = DIFF_CONFIG[state.difficulty].scoreMult;
+        const streakBonus = 1 + Math.min(state.streak, 8) * 0.1;
+        multBadge.textContent = `${(diffMult * streakBonus).toFixed(1)}x`;
+
+        if (state.mode === 'shots') {
+          remainLabel.textContent = '剩余射门';
+          remainHud.textContent = String(Math.max(0, TOTAL_SHOTS - state.shotsTaken));
+        } else {
+          remainLabel.textContent = '剩余时间';
+          remainHud.textContent = `${Math.max(0, Math.ceil(state.timeLeftMs / 1000))}s`;
+        }
+
+        const pct = Math.round(state.power * 100);
+        powerFill.style.width = `${pct}%`;
+        powerReadout.textContent = `${pct}%`;
+
+        curveBtn.className = state.curveEnabled
+          ? 'arcade-btn px-2.5 py-2 rounded-xl text-xs font-bold border border-cyan-400/70 bg-cyan-500/20 text-cyan-200 cursor-pointer'
+          : 'arcade-btn px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900/90 text-slate-300 hover:text-white cursor-pointer';
+        curveBtn.textContent = `弧线球: ${state.curveEnabled ? '开' : '关'}`;
+
+        knuckleBtn.className = state.knuckleEnabled
+          ? 'arcade-btn px-2.5 py-2 rounded-xl text-xs font-bold border border-amber-400/70 bg-amber-500/20 text-amber-200 cursor-pointer'
+          : 'arcade-btn px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900/90 text-slate-300 hover:text-white cursor-pointer';
+        knuckleBtn.textContent = `电梯球: ${state.knuckleEnabled ? '开' : '关'}`;
+
+        if (state.phase === 'AIMING') {
+          shootActionBtn.disabled = false;
+          shootActionBtn.textContent = '起脚射门 (Space)';
+        } else if (state.phase === 'FLYING') {
+          shootActionBtn.disabled = true;
+          shootActionBtn.textContent = '飞向球门...';
+        } else {
+          shootActionBtn.disabled = true;
+          shootActionBtn.textContent = state.phase === 'FINISHED' ? '本轮已完赛' : '准备下一球';
+        }
+      }
+
+      function syncSelectorButtons() {
+        modeButtons.forEach((btn) => {
+          const active = btn.dataset.mode === state.mode;
+          btn.classList.toggle('bg-cyan-500/25', active);
+          btn.classList.toggle('text-cyan-200', active);
+          btn.classList.toggle('border', active);
+          btn.classList.toggle('border-cyan-400/50', active);
+          btn.classList.toggle('text-slate-300', !active);
+        });
+
+        diffButtons.forEach((btn) => {
+          const active = btn.dataset.diff === state.difficulty;
+          btn.classList.toggle('bg-lime-500/25', active);
+          btn.classList.toggle('text-lime-200', active);
+          btn.classList.toggle('border', active);
+          btn.classList.toggle('border-lime-400/50', active);
+          btn.classList.toggle('text-slate-300', !active);
+        });
+
+        overlayModeTag.textContent = state.mode === 'shots' ? '10球决胜' : '60秒限时';
+      }
+
+      // -------------------- 横幅提示 --------------------
+      function showCallOut(mainText, subText, tone = 'goal') {
+        clearTimeout(state.bannerTimeout);
+        callOutMain.textContent = mainText;
+        callOutSub.textContent = subText;
+
+        callOutBanner.classList.remove('hidden', 'celebration-pop');
+        void callOutBanner.offsetWidth;
+        callOutBanner.classList.add('celebration-pop');
+
+        if (tone === 'goal') {
+          callOutBanner.style.borderColor = 'rgba(163, 230, 53, 0.65)';
+          callOutMain.className = 'text-sm sm:text-lg font-black tracking-wide text-lime-300';
+          callOutSub.className = 'text-[11px] sm:text-xs font-semibold text-amber-300 tabular-nums';
+        } else if (tone === 'post') {
+          callOutBanner.style.borderColor = 'rgba(251, 191, 36, 0.65)';
+          callOutMain.className = 'text-sm sm:text-lg font-black tracking-wide text-amber-300';
+          callOutSub.className = 'text-[11px] sm:text-xs font-semibold text-slate-200 tabular-nums';
+        } else {
+          callOutBanner.style.borderColor = 'rgba(251, 113, 133, 0.65)';
+          callOutMain.className = 'text-sm sm:text-lg font-black tracking-wide text-rose-400';
+          callOutSub.className = 'text-[11px] sm:text-xs font-semibold text-slate-300 tabular-nums';
+        }
+
+        state.bannerTimeout = setTimeout(() => {
+          callOutBanner.classList.add('hidden');
+        }, 1450);
+      }
+
+      // -------------------- 粒子生成 --------------------
+      function spawnBurst(x, y, colors, count = 24, speedScale = 1) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (1.6 + Math.random() * 5.2) * speedScale;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.2,
+            size: 2.5 + Math.random() * 4.2,
+            color: colors[i % colors.length],
+            alpha: 1,
+            decay: 0.02 + Math.random() * 0.024
+          });
+        }
+      }
+
+      // -------------------- 回合与比赛流程 --------------------
+      function prepareShot() {
+        clearTimeout(state.resultTimeout);
+        state.phase = 'AIMING';
+        state.powerLocked = false;
+        state.powerDir = 1;
+        state.ball.x = SPOT_POS.x;
+        state.ball.y = SPOT_POS.y;
+        state.ball.z = 0;
+        state.ball.progress = 0;
+        state.ball.trail = [];
+        state.ball.spin = 0;
+
+        state.cr7.x = SPOT_POS.x - 56;
+        state.cr7.y = SPOT_POS.y + 42;
+        state.cr7.kickAnim = 0;
+
+        state.keeper.x = GOAL_RECT.x + GOAL_RECT.w * 0.5;
+        state.keeper.y = GOAL_RECT.y + GOAL_RECT.h - 24;
+        state.keeper.startX = state.keeper.x;
+        state.keeper.startY = state.keeper.y;
+        state.keeper.targetX = state.keeper.x;
+        state.keeper.targetY = state.keeper.y;
+        state.keeper.diveProgress = 0;
+        state.keeper.diveDir = 0;
+
+        updateHud();
+      }
+
+      function startNewMatch() {
+        clearTimeout(state.resultTimeout);
+        sound.ensureCtx();
+        loadBestScore();
+
+        state.score = 0;
+        state.goals = 0;
+        state.streak = 0;
+        state.maxStreak = 0;
+        state.shotsTaken = 0;
+        state.timeLeftMs = TIMED_SECONDS * 1000;
+        state.particles = [];
+        state.netRipple = 0;
+        state.shakeMagnitude = 0;
+        state.hitStopMs = 0;
+
+        overlayModal.classList.add('hidden');
+        summaryGrid.classList.add('hidden');
+        prepareShot();
+        sound.playWhistle();
+        showCallOut('比赛开始！瞄准死角起脚', 'CR7 #7 已就位', 'goal');
+      }
+
+      function finishMatch() {
+        state.phase = 'FINISHED';
+        updateHud();
+
+        sumScore.textContent = String(state.score);
+        sumGoals.textContent = String(state.goals);
+        sumStreak.textContent = String(state.maxStreak);
+        summaryGrid.classList.remove('hidden');
+        summaryGrid.classList.add('grid');
+
+        overlayTitle.textContent = state.isNewBest ? '刷新霓虹球场最高纪录！' : '决胜射门结束';
+        overlayDesc.textContent =
+          state.mode === 'shots'
+            ? `10 次射门全部完成！共打入 ${state.goals} 球，最高连击 ${state.maxStreak} 次。`
+            : `60 秒限时挑战结束！共打入 ${state.goals} 球，最高连击 ${state.maxStreak} 次。`;
+        playStartBtn.textContent = '再来一局';
+        overlayModal.classList.remove('hidden');
+      }
+
+      // -------------------- 射门发射与物理判定 --------------------
+      function fireShot() {
+        if (state.phase !== 'AIMING') return;
+
+        state.phase = 'FLYING';
+        state.powerLocked = true;
+        state.shotsTaken += 1;
+        updateHud();
+
+        // 将归一化瞄准点映射至球门平面；力度过低会略下沉，过高会略飘高
+        const powerFactor = state.power;
+        const verticalDrift = powerFactor < 0.35 ? 28 : powerFactor > 0.94 ? -26 : 0;
+
+        const aimPxX = GOAL_RECT.x + state.aimX * GOAL_RECT.w;
+        const aimPxY = GOAL_RECT.y + state.aimY * GOAL_RECT.h + verticalDrift;
+
+        state.ball.startX = SPOT_POS.x;
+        state.ball.startY = SPOT_POS.y;
+        state.ball.targetX = aimPxX;
+        state.ball.targetY = aimPxY;
+        state.ball.progress = 0;
+        state.ball.trail = [];
+
+        // 球速随力度与电梯球加成变化（越快飞行时间越短）
+        const speedBoost = (state.knuckleEnabled ? 0.14 : 0) + (state.curveEnabled ? 0.06 : 0);
+        const effPower = Math.min(1.2, powerFactor + speedBoost);
+        state.ball.duration = Math.max(330, 660 - effPower * 255);
+        state.ball.spin = state.curveEnabled ? (state.aimX >= 0.5 ? 0.22 : -0.22) : 0;
+
+        state.cr7.kickAnim = 1;
+        state.cr7.celebrateAnim = 0;
+
+        sound.playKick(powerFactor, state.curveEnabled || state.knuckleEnabled);
+
+        // 门将扑救决策：结合难度反应率、瞄准位置与旋球干扰
+        const cfg = DIFF_CONFIG[state.difficulty];
+        const keeperCenterX = GOAL_RECT.x + GOAL_RECT.w * 0.5;
+        const keeperBaseY = GOAL_RECT.y + GOAL_RECT.h - 24;
+
+        let predictedX = aimPxX;
+        let predictedY = aimPxY;
+
+        // 旋球与电梯球会让门将产生预判偏差
+        const trickPenalty =
+          (state.curveEnabled ? 0.16 : 0) + (state.knuckleEnabled ? 0.2 : 0);
+        const reactionRoll = Math.random();
+
+        if (reactionRoll > cfg.keeperReaction - trickPenalty) {
+          // 门将判断失误或慢半拍，偏向中心或反向
+          const randomOffset = (Math.random() - 0.5) * GOAL_RECT.w * 0.72;
+          predictedX = keeperCenterX + randomOffset;
+          predictedY = keeperBaseY - Math.random() * 45;
+        } else {
+          // 门将向目标点扑救，受限于扑救半径与难度系数
+          const maxReachX = GOAL_RECT.w * 0.44 * cfg.keeperReach;
+          const dxFromCenter = Math.max(-maxReachX, Math.min(maxReachX, aimPxX - keeperCenterX));
+          predictedX = keeperCenterX + dxFromCenter;
+          predictedY = Math.max(
+            GOAL_RECT.y + 38,
+            Math.min(keeperBaseY, aimPxY + (state.knuckleEnabled ? 24 : 0))
+          );
+        }
+
+        state.keeper.startX = state.keeper.x;
+        state.keeper.startY = state.keeper.y;
+        state.keeper.targetX = predictedX;
+        state.keeper.targetY = predictedY;
+        state.keeper.diveProgress = 0;
+        state.keeper.diveDir =
+          predictedX < keeperCenterX - 18 ? -1 : predictedX > keeperCenterX + 18 ? 1 : 0;
+      }
+
+      function evaluateShotOutcome() {
+        const bx = state.ball.targetX;
+        const by = state.ball.targetY;
+        const r = state.ball.radius;
+
+        const leftPostX = GOAL_RECT.x;
+        const rightPostX = GOAL_RECT.x + GOAL_RECT.w;
+        const crossbarY = GOAL_RECT.y;
+        const groundY = GOAL_RECT.y + GOAL_RECT.h;
+
+        // 1. 门柱与横梁碰撞检测（容差圈）
+        const postHitRadius = r + 11;
+        const distLeftPost = Math.hypot(bx - leftPostX, Math.max(crossbarY, Math.min(groundY, by)));
+        const distRightPost = Math.hypot(bx - rightPostX, Math.max(crossbarY, Math.min(groundY, by)));
+        const distCrossbar =
+          bx >= leftPostX - 6 && bx <= rightPostX + 6 ? Math.abs(by - crossbarY) : Infinity;
+
+        if (distLeftPost <= postHitRadius || distRightPost <= postHitRadius || distCrossbar <= postHitRadius * 0.85) {
+          // 击中门框！
+          state.phase = 'RESULT';
+          state.streak = 0;
+          state.hitStopMs = 75;
+          state.shakeMagnitude = 12;
+          sound.playPostClang();
+          spawnBurst(bx, by, ['#fbbf24', '#ffffff', '#22d3ee'], 22, 1.15);
+
+          // 球向球场反弹一段距离
+          state.ball.targetX = bx + (bx < 500 ? -85 : 85);
+          state.ball.targetY = Math.min(SPOT_POS.y - 40, by + 135);
+          state.ball.progress = 0;
+          state.ball.startX = bx;
+          state.ball.startY = by;
+          state.ball.duration = 360;
+
+          showCallOut('哐当！击中门框！', '差之毫厘 · 连击中断', 'post');
+          updateHud();
+          scheduleNextStep();
+          return;
+        }
+
+        // 2. 判断是否落在球门框内
+        const insideWidth = bx > leftPostX + r * 0.45 && bx < rightPostX - r * 0.45;
+        const insideHeight = by > crossbarY + r * 0.45 && by < groundY + 12;
+
+        if (!insideWidth || !insideHeight) {
+          // 偏出球门
+          state.phase = 'RESULT';
+          state.streak = 0;
+          state.shakeMagnitude = 4;
+          sound.playSave();
+          showCallOut('射门偏出！', '注意控制角度与力度', 'miss');
+          updateHud();
+          scheduleNextStep();
+          return;
+        }
+
+        // 3. 门将扑救拦截检测
+        const keeperReachRadius = 46 * DIFF_CONFIG[state.difficulty].keeperReach;
+        const distToKeeper = Math.hypot(bx - state.keeper.x, by - state.keeper.y);
+
+        if (distToKeeper <= keeperReachRadius) {
+          // 被门将扑出！
+          state.phase = 'RESULT';
+          state.streak = 0;
+          state.hitStopMs = 55;
+          state.shakeMagnitude = 7;
+          sound.playSave();
+          spawnBurst(bx, by, ['#22d3ee', '#f8fafc'], 16, 0.9);
+
+          // 球向侧方弹开
+          state.ball.startX = bx;
+          state.ball.startY = by;
+          state.ball.targetX = bx + (bx < state.keeper.x ? -95 : 95);
+          state.ball.targetY = Math.min(SPOT_POS.y - 30, by + 115);
+          state.ball.progress = 0;
+          state.ball.duration = 340;
+
+          showCallOut('被门将神勇扑出！', '换个死角或加点旋球', 'miss');
+          updateHud();
+          scheduleNextStep();
+          return;
+        }
+
+        // 4. 破门得分计算！
+        state.phase = 'RESULT';
+        state.goals += 1;
+        state.streak += 1;
+        state.maxStreak = Math.max(state.maxStreak, state.streak);
+        state.cr7.celebrateAnim = 1;
+
+        const normX = (bx - GOAL_RECT.x) / GOAL_RECT.w;
+        const normY = (by - GOAL_RECT.y) / GOAL_RECT.h;
+        const isCorner = (normX < 0.2 || normX > 0.8) && (normY < 0.35 || normY > 0.72);
+        const isPowerSweet = state.power >= 0.65 && state.power <= 0.92;
+
+        let basePoints = 100;
+        const tags = [];
+        if (isCorner) {
+          basePoints += 40;
+          tags.push('死角精准');
+        }
+        if (isPowerSweet) {
+          basePoints += 25;
+          tags.push('黄金力度');
+        }
+        if (state.curveEnabled) {
+          basePoints += 25;
+          tags.push('弧线绕门');
+        }
+        if (state.knuckleEnabled) {
+          basePoints += 35;
+          tags.push('CR7电梯球');
+        }
+
+        const cfg = DIFF_CONFIG[state.difficulty];
+        const streakMult = 1 + Math.min(state.streak - 1, 8) * 0.1;
+        const earned = Math.round(basePoints * cfg.scoreMult * streakMult);
+
+        state.score += earned;
+        if (state.score > state.bestScore) {
+          state.bestScore = state.score;
+          state.isNewBest = true;
+          saveBestScore();
+        }
+
+        state.hitStopMs = 65;
+        state.shakeMagnitude = 8.5;
+        state.netRipple = 1;
+        state.netRippleX = bx;
+        state.netRippleY = by;
+
+        sound.playGoalCheer();
+        spawnBurst(bx, by, ['#a3e635', '#22d3ee', '#fbbf24', '#ffffff'], 34, 1.3);
+
+        const headline =
+          state.streak >= 3
+            ? `SIUUU! ${state.streak} 连击破门!`
+            : state.knuckleEnabled
+              ? 'CR7 电梯球世界波!'
+              : 'GOAL! 洞穿球网!';
+        const subline = `+${earned} 分${tags.length ? ' · ' + tags.join(' + ') : ''}`;
+        showCallOut(headline, subline, 'goal');
+
+        updateHud();
+        scheduleNextStep();
+      }
+
+      function scheduleNextStep() {
+        clearTimeout(state.resultTimeout);
+        state.resultTimeout = setTimeout(() => {
+          if (state.phase === 'FINISHED') return;
+
+          if (state.mode === 'shots' && state.shotsTaken >= TOTAL_SHOTS) {
+            finishMatch();
+            return;
+          }
+          if (state.mode === 'timed' && state.timeLeftMs <= 0) {
+            finishMatch();
+            return;
+          }
+
+          prepareShot();
+        }, 1150);
+      }
+
+      // -------------------- 瞄准控制辅助 --------------------
+      function clampAim(nx, ny) {
+        state.aimX = Math.max(0.06, Math.min(0.94, nx));
+        state.aimY = Math.max(0.1, Math.min(0.92, ny));
+      }
+
+      function nudgeAim(dir) {
+        if (state.phase !== 'AIMING') return;
+        const step = 0.055;
+        if (dir === 'LEFT') clampAim(state.aimX - step, state.aimY);
+        if (dir === 'RIGHT') clampAim(state.aimX + step, state.aimY);
+        if (dir === 'UP') clampAim(state.aimX, state.aimY - step);
+        if (dir === 'DOWN') clampAim(state.aimX, state.aimY + step);
+        sound.playTick(520);
+      }
+
+      function setAimFromClientPoint(clientX, clientY) {
+        if (state.phase !== 'AIMING') return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const lx = ((clientX - rect.left) / rect.width) * LOGIC_W;
+        const ly = ((clientY - rect.top) / rect.height) * LOGIC_H;
+
+        // 优先映射到球门区域；若点击在球门外附近，也按比例映射方便触屏操作
+        const nx = (lx - GOAL_RECT.x) / GOAL_RECT.w;
+        const ny = (ly - GOAL_RECT.y) / GOAL_RECT.h;
+        clampAim(nx, ny);
+      }
+
+      // -------------------- 帧更新与渲染 --------------------
+      function updateSimulation(dtMs, now) {
+        // 顿帧处理
+        if (state.hitStopMs > 0) {
+          state.hitStopMs = Math.max(0, state.hitStopMs - dtMs);
+          return;
+        }
+
+        // 屏幕震动衰减
+        if (state.shakeMagnitude > 0.1) {
+          state.shakeMagnitude *= Math.pow(0.86, dtMs / 16.67);
+        } else {
+          state.shakeMagnitude = 0;
+        }
+
+        // 球网涟漪衰减
+        if (state.netRipple > 0.01) {
+          state.netRipple *= Math.pow(0.9, dtMs / 16.67);
+        } else {
+          state.netRipple = 0;
+        }
+
+        // 粒子更新
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * (dtMs / 16.67);
+          p.y += p.vy * (dtMs / 16.67);
+          p.vy += 0.16 * (dtMs / 16.67);
+          p.vx *= 0.985;
+          p.alpha -= p.decay * (dtMs / 16.67);
+          if (p.alpha <= 0) {
+            state.particles.splice(i, 1);
+          }
+        }
+
+        // 限时模式倒计时（仅在非开始/非结束阶段计时）
+        if (state.mode === 'timed' && (state.phase === 'AIMING' || state.phase === 'FLYING' || state.phase === 'RESULT')) {
+          state.timeLeftMs = Math.max(0, state.timeLeftMs - dtMs);
+          updateHud();
+          if (state.timeLeftMs <= 0 && state.phase !== 'FLYING') {
+            finishMatch();
+            return;
+          }
+        }
+
+        // 瞄准阶段：力度条来回振荡与 CR7 呼吸/轻步
+        if (state.phase === 'AIMING') {
+          const oscSpeed = DIFF_CONFIG[state.difficulty].powerOscSpeed;
+          state.power += state.powerDir * oscSpeed * dtMs;
+          if (state.power >= 1) {
+            state.power = 1;
+            state.powerDir = -1;
+          } else if (state.power <= 0.12) {
+            state.power = 0.12;
+            state.powerDir = 1;
+          }
+          updateHud();
+          state.cr7.runCycle = Math.sin(now * 0.006) * 0.35;
+        }
+
+        // 足球飞行阶段
+        if (state.phase === 'FLYING') {
+          state.ball.progress = Math.min(1, state.ball.progress + dtMs / state.ball.duration);
+          const t = state.ball.progress;
+
+          // 弧线横向偏移与电梯球上下飘忽
+          const curveArc = state.curveEnabled
+            ? Math.sin(t * Math.PI) * (state.ball.targetX >= SPOT_POS.x ? 68 : -68)
+            : 0;
+          const knuckleDrop = state.knuckleEnabled
+            ? Math.sin(t * Math.PI * 2.2) * 18 * t
+            : 0;
+          const liftArc = Math.sin(t * Math.PI) * 34;
+
+          const bx =
+            state.ball.startX + (state.ball.targetX - state.ball.startX) * t + curveArc;
+          const by =
+            state.ball.startY +
+            (state.ball.targetY - state.ball.startY) * t -
+            liftArc +
+            knuckleDrop;
+
+          state.ball.x = bx;
+          state.ball.y = by;
+          state.ball.z = t;
+          state.ball.spin += (state.curveEnabled ? 0.38 : 0.22) * (dtMs / 16.67);
+
+          state.ball.trail.push({ x: bx, y: by, alpha: 0.72 });
+          if (state.ball.trail.length > 14) {
+            state.ball.trail.shift();
+          }
+
+          // 门将扑救插值
+          state.keeper.diveProgress = Math.min(1, t * 1.25);
+          const easeDive = 1 - Math.pow(1 - state.keeper.diveProgress, 3);
+          state.keeper.x =
+            state.keeper.startX + (state.keeper.targetX - state.keeper.startX) * easeDive;
+          state.keeper.y =
+            state.keeper.startY + (state.keeper.targetY - state.keeper.startY) * easeDive;
+
+          // CR7 助跑向前迈步
+          state.cr7.x = SPOT_POS.x - 56 + Math.min(1, t * 2.6) * 28;
+          state.cr7.y = SPOT_POS.y + 42 - Math.min(1, t * 2.6) * 22;
+          state.cr7.runCycle += dtMs * 0.025;
+
+          if (t >= 1) {
+            evaluateShotOutcome();
+          }
+        } else if (state.phase === 'RESULT') {
+          // 反弹/入网后尾迹衰减与 CR7 庆祝
+          if (state.ball.progress < 1) {
+            state.ball.progress = Math.min(1, state.ball.progress + dtMs / state.ball.duration);
+            const rt = state.ball.progress;
+            state.ball.x = state.ball.startX + (state.ball.targetX - state.ball.startX) * rt;
+            state.ball.y = state.ball.startY + (state.ball.targetY - state.ball.startY) * rt;
+          }
+          if (state.cr7.celebrateAnim > 0) {
+            state.cr7.celebrateAnim += dtMs * 0.012;
+          }
+        }
+
+        // 尾迹渐隐
+        for (let i = state.ball.trail.length - 1; i >= 0; i--) {
+          state.ball.trail[i].alpha *= Math.pow(0.88, dtMs / 16.67);
+          if (state.ball.trail[i].alpha < 0.03) {
+            state.ball.trail.splice(i, 1);
+          }
+        }
+      }
+
+      function renderScene(now) {
+        ctx.save();
+        ctx.scale(state.scale, state.scale);
+
+        // 屏幕震动偏移
+        if (state.shakeMagnitude > 0) {
+          const sx = (Math.random() - 0.5) * state.shakeMagnitude * 2;
+          const sy = (Math.random() - 0.5) * state.shakeMagnitude * 2;
+          ctx.translate(sx, sy);
+        }
+
+        // 1. 暗夜看台与体育场顶棚光束
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, GOAL_RECT.y + GOAL_RECT.h + 15);
+        skyGrad.addColorStop(0, '#040812');
+        skyGrad.addColorStop(0.65, '#091426');
+        skyGrad.addColorStop(1, '#0c2424');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, LOGIC_W, GOAL_RECT.y + GOAL_RECT.h + 18);
+
+        // 看台霓虹灯带与观众光点
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.14)';
+        ctx.fillRect(0, 22, LOGIC_W, 4);
+        ctx.fillStyle = 'rgba(163, 230, 53, 0.12)';
+        ctx.fillRect(0, 74, LOGIC_W, 2);
+
+        for (let i = 0; i < 42; i++) {
+          const px = ((i * 73 + Math.sin(now * 0.002 + i) * 6) % (LOGIC_W - 40)) + 20;
+          const py = 34 + (i % 3) * 12;
+          ctx.fillStyle =
+            i % 3 === 0
+              ? 'rgba(34, 211, 238, 0.35)'
+              : i % 3 === 1
+                ? 'rgba(163, 230, 53, 0.28)'
+                : 'rgba(251, 191, 36, 0.25)';
+          ctx.beginPath();
+          ctx.arc(px, py, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2. 霓虹绿茵草坪与透视标线
+        const pitchTop = GOAL_RECT.y + GOAL_RECT.h;
+        const pitchGrad = ctx.createLinearGradient(0, pitchTop, 0, LOGIC_H);
+        pitchGrad.addColorStop(0, '#082726');
+        pitchGrad.addColorStop(0.5, '#061f22');
+        pitchGrad.addColorStop(1, '#04141b');
+        ctx.fillStyle = pitchGrad;
+        ctx.fillRect(0, pitchTop, LOGIC_W, LOGIC_H - pitchTop);
+
+        // 草坪横向霓虹条纹
+        const stripes = 6;
+        for (let s = 0; s < stripes; s++) {
+          const y0 = pitchTop + (s / stripes) * (LOGIC_H - pitchTop);
+          const y1 = pitchTop + ((s + 1) / stripes) * (LOGIC_H - pitchTop);
+          ctx.fillStyle = s % 2 === 0 ? 'rgba(16, 185, 129, 0.05)' : 'rgba(34, 211, 238, 0.03)';
+          ctx.fillRect(0, y0, LOGIC_W, y1 - y0);
+        }
+
+        // 禁区与罚球点透视线
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.34)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(155, pitchTop);
+        ctx.lineTo(80, LOGIC_H);
+        ctx.moveTo(845, pitchTop);
+        ctx.lineTo(920, LOGIC_H);
+        ctx.moveTo(215, pitchTop);
+        ctx.lineTo(175, LOGIC_H);
+        ctx.moveTo(785, pitchTop);
+        ctx.lineTo(825, LOGIC_H);
+        ctx.stroke();
+
+        // 罚球点光环
+        ctx.strokeStyle = 'rgba(163, 230, 53, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(SPOT_POS.x, SPOT_POS.y, 14, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#a3e635';
+        ctx.beginPath();
+        ctx.arc(SPOT_POS.x, SPOT_POS.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3. 球门网格背景与形变涟漪
+        drawGoalNet();
+
+        // 4. 门将绘制
+        drawGoalkeeper();
+
+        // 5. 球门横梁与左右立柱（霓虹发光）
+        drawGoalPosts();
+
+        // 6. 瞄准准星与预测轨迹线（瞄准阶段显示）
+        if (state.phase === 'AIMING') {
+          drawAimReticle(now);
+        }
+
+        // 7. 足球尾迹与足球本体
+        drawBallAndTrail();
+
+        // 8. CR7 球员绘制
+        drawCR7Player(now);
+
+        // 9. 庆祝/碰撞粒子
+        state.particles.forEach((p) => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      function drawGoalNet() {
+        const { x, y, w, h } = GOAL_RECT;
+        const depthX = 28;
+        const depthY = -22;
+
+        // 球门内部暗光
+        ctx.save();
+        ctx.fillStyle = 'rgba(6, 18, 32, 0.65)';
+        ctx.fillRect(x, y, w, h);
+
+        // 球网经纬线（进球时产生局部涟漪）
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+        ctx.lineWidth = 1.2;
+
+        const cols = 16;
+        const rows = 8;
+        for (let c = 0; c <= cols; c++) {
+          const tx = x + (c / cols) * w;
+          const bx = tx + (c / cols - 0.5) * depthX * 0.45;
+          ctx.beginPath();
+          ctx.moveTo(bx, y + depthY);
+          ctx.lineTo(tx, y + h);
+          ctx.stroke();
+        }
+
+        for (let r = 0; r <= rows; r++) {
+          const ry = y + (r / rows) * h;
+          let rippleOffset = 0;
+          if (state.netRipple > 0.02) {
+            const distY = Math.abs(ry - state.netRippleY);
+            rippleOffset = Math.exp(-distY / 42) * state.netRipple * 14 * Math.sin(r * 1.4);
+          }
+          ctx.beginPath();
+          ctx.moveTo(x - depthX * 0.35, ry + depthY * 0.35 + rippleOffset);
+          ctx.lineTo(x + w + depthX * 0.35, ry + depthY * 0.35 + rippleOffset);
+          ctx.stroke();
+        }
+
+        // 在球门右下角绘制低透明度但清晰可辨的“折扇”字样
+        const markX = x + w - 44;
+        const markY = y + h - 22;
+        ctx.save();
+        ctx.globalAlpha = 0.3;
+        ctx.font = '800 20px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+
+        // 柔和深色底衬与霓虹描边，保证低透明度下依然清晰可读
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 4.5;
+        ctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
+        ctx.strokeText('折扇', markX, markY);
+
+        ctx.shadowColor = '#22d3ee';
+        ctx.shadowBlur = 8;
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.75)';
+        ctx.strokeText('折扇', markX, markY);
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText('折扇', markX, markY);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawGoalPosts() {
+        const { x, y, w, h } = GOAL_RECT;
+        ctx.save();
+        ctx.strokeStyle = '#f8fafc';
+        ctx.shadowColor = '#22d3ee';
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(x, y + h);
+        ctx.lineTo(x, y);
+        ctx.lineTo(x + w, y);
+        ctx.lineTo(x + w, y + h);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawGoalkeeper() {
+        const { x, y, diveDir } = state.keeper;
+        ctx.save();
+        ctx.translate(x, y);
+        if (diveDir !== 0) {
+          ctx.rotate(diveDir * 0.42);
+        }
+
+        // 门将阴影
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(0, 26, 22, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 门将躯干（洋红/玫红霓虹球衣，与绿茵和 CR7 形成高对比）
+        ctx.shadowColor = '#f43f5e';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.roundRect(-11, -14, 22, 26, 7);
+        ctx.fill();
+
+        // 伸展双臂与手套
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#fda4af';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-11, -8);
+        ctx.lineTo(-27, -18);
+        ctx.moveTo(11, -8);
+        ctx.lineTo(27, -18);
+        ctx.stroke();
+
+        // 手套
+        ctx.fillStyle = '#a3e635';
+        ctx.beginPath();
+        ctx.arc(-28, -19, 5.5, 0, Math.PI * 2);
+        ctx.arc(28, -19, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 头部
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(0, -23, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawAimReticle(now) {
+        const tx = GOAL_RECT.x + state.aimX * GOAL_RECT.w;
+        const ty = GOAL_RECT.y + state.aimY * GOAL_RECT.h;
+
+        // 虚线瞄准辅助线（含弧线预览）
+        ctx.save();
+        ctx.setLineDash([7, 7]);
+        ctx.lineDashOffset = -now * 0.03;
+        ctx.strokeStyle = state.curveEnabled
+          ? 'rgba(34, 211, 238, 0.65)'
+          : 'rgba(163, 230, 53, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(SPOT_POS.x, SPOT_POS.y);
+        if (state.curveEnabled) {
+          const ctrlX = (SPOT_POS.x + tx) * 0.5 + (tx >= SPOT_POS.x ? 55 : -55);
+          const ctrlY = (SPOT_POS.y + ty) * 0.5 - 24;
+          ctx.quadraticCurveTo(ctrlX, ctrlY, tx, ty);
+        } else {
+          ctx.lineTo(tx, ty);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 脉冲瞄准圆环
+        const pulse = 1 + Math.sin(now * 0.009) * 0.14;
+        const outerR = 18 * pulse;
+        ctx.strokeStyle = state.knuckleEnabled ? '#fbbf24' : '#22d3ee';
+        ctx.shadowColor = state.knuckleEnabled ? '#fbbf24' : '#22d3ee';
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(tx, ty, outerR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 准星十字线
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.moveTo(tx - outerR - 5, ty);
+        ctx.lineTo(tx - 6, ty);
+        ctx.moveTo(tx + 6, ty);
+        ctx.lineTo(tx + outerR + 5, ty);
+        ctx.moveTo(tx, ty - outerR - 5);
+        ctx.lineTo(tx, ty - 6);
+        ctx.moveTo(tx, ty + 6);
+        ctx.lineTo(tx, ty + outerR + 5);
+        ctx.stroke();
+
+        ctx.fillStyle = '#a3e635';
+        ctx.beginPath();
+        ctx.arc(tx, ty, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBallAndTrail() {
+        // 绘制尾迹
+        state.ball.trail.forEach((pt, idx) => {
+          const ratio = (idx + 1) / state.ball.trail.length;
+          ctx.save();
+          ctx.globalAlpha = pt.alpha * 0.55;
+          ctx.fillStyle = state.knuckleEnabled
+            ? '#fbbf24'
+            : state.curveEnabled
+              ? '#22d3ee'
+              : '#a3e635';
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, state.ball.radius * ratio * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 球体透视缩放（飞向球门时略微变小形成景深）
+        const scale = 1 - state.ball.z * 0.24;
+        const r = state.ball.radius * scale;
+        const { x, y, spin } = state.ball;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(spin);
+
+        ctx.shadowColor = '#ffffff';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 经典五边形花纹
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
+          const px = Math.cos(a) * r * 0.45;
+          const py = Math.sin(a) * r * 0.45;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawCR7Player(now) {
+        const { x, y, runCycle, kickAnim, celebrateAnim } = state.cr7;
+        const jumpOffset = celebrateAnim > 0 ? -Math.abs(Math.sin(celebrateAnim * 2.2)) * 18 : 0;
+
+        ctx.save();
+        ctx.translate(x, y + jumpOffset);
+
+        // 脚下光影
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+        ctx.beginPath();
+        ctx.ellipse(0, 26 - jumpOffset * 0.5, 22, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 腿部摆动（射门时右腿前摆）
+        const legSwing = kickAnim > 0 ? Math.sin(kickAnim * Math.PI) * 16 : Math.sin(runCycle) * 9;
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 6.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-4, 8);
+        ctx.lineTo(-8 - legSwing * 0.6, 23);
+        ctx.moveTo(5, 8);
+        ctx.lineTo(10 + legSwing, 22 - (kickAnim > 0 ? 6 : 0));
+        ctx.stroke();
+
+        // 霓虹战靴
+        ctx.fillStyle = '#a3e635';
+        ctx.beginPath();
+        ctx.arc(10 + legSwing, 22 - (kickAnim > 0 ? 6 : 0), 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // CR7 7号霓虹球衣躯干
+        ctx.shadowColor = '#22d3ee';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#06b6d4';
+        ctx.beginPath();
+        ctx.roundRect(-12, -16, 24, 26, 7);
+        ctx.fill();
+
+        // 球衣号码 "7"
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#fde047';
+        ctx.font = '900 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('7', 0, -3);
+
+        // 庆祝时标志性张开双臂，否则自然摆臂
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 5.5;
+        ctx.beginPath();
+        if (celebrateAnim > 0) {
+          ctx.moveTo(-12, -12);
+          ctx.lineTo(-27, -26);
+          ctx.moveTo(12, -12);
+          ctx.lineTo(27, -26);
+        } else {
+          ctx.moveTo(-12, -11);
+          ctx.lineTo(-20, -1 + legSwing * 0.5);
+          ctx.moveTo(12, -11);
+          ctx.lineTo(21, -2 - legSwing * 0.5);
+        }
+        ctx.stroke();
+
+        // 头部与发型轮廓
+        ctx.fillStyle = '#fcd34d';
+        ctx.beginPath();
+        ctx.arc(0, -25, 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(0, -28, 9.2, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // -------------------- 自适应画布缩放 --------------------
+      function resizeCanvas() {
+        const rect = canvasBox.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const targetRatio = LOGIC_W / LOGIC_H;
+
+        let displayW = rect.width;
+        let displayH = rect.height;
+        if (displayW / displayH > targetRatio) {
+          displayW = displayH * targetRatio;
+        } else {
+          displayH = displayW / targetRatio;
+        }
+
+        displayW = Math.max(280, Math.floor(displayW));
+        displayH = Math.max(175, Math.floor(displayH));
+
+        canvas.style.width = `${displayW}px`;
+        canvas.style.height = `${displayH}px`;
+        canvas.width = Math.floor(displayW * dpr);
+        canvas.height = Math.floor(displayH * dpr);
+        state.scale = displayW / LOGIC_W;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // -------------------- 事件绑定 --------------------
+      function bindEvents() {
+        window.addEventListener('resize', resizeCanvas);
+
+        playStartBtn.addEventListener('click', startNewMatch);
+        restartBtn.addEventListener('click', startNewMatch);
+        shootActionBtn.addEventListener('click', fireShot);
+
+        muteBtn.addEventListener('click', () => {
+          sound.toggleMute();
+        });
+
+        curveBtn.addEventListener('click', () => {
+          state.curveEnabled = !state.curveEnabled;
+          sound.playTick(state.curveEnabled ? 720 : 420);
+          updateHud();
+        });
+
+        knuckleBtn.addEventListener('click', () => {
+          state.knuckleEnabled = !state.knuckleEnabled;
+          sound.playTick(state.knuckleEnabled ? 840 : 450);
+          updateHud();
+        });
+
+        modeButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.mode = btn.dataset.mode;
+            loadBestScore();
+            syncSelectorButtons();
+            updateHud();
+            if (state.phase !== 'START') {
+              startNewMatch();
+            }
+          });
+        });
+
+        diffButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.difficulty = btn.dataset.diff;
+            loadBestScore();
+            syncSelectorButtons();
+            updateHud();
+          });
+        });
+
+        nudgeButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            nudgeAim(btn.dataset.nudge);
+          });
+        });
+
+        // 鼠标 / 触屏瞄准
+        canvas.addEventListener('pointerdown', (e) => {
+          if (state.phase !== 'AIMING') return;
+          state.isDraggingAim = true;
+          setAimFromClientPoint(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!state.isDraggingAim || state.phase !== 'AIMING') return;
+          setAimFromClientPoint(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('pointerup', () => {
+          state.isDraggingAim = false;
+        });
+
+        // 键盘快捷操作
+        window.addEventListener('keydown', (e) => {
+          const key = e.key.toLowerCase();
+          if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(key)) {
+            e.preventDefault();
+          }
+
+          if (key === 'arrowleft' || key === 'a') nudgeAim('LEFT');
+          else if (key === 'arrowright' || key === 'd') nudgeAim('RIGHT');
+          else if (key === 'arrowup' || key === 'w') nudgeAim('UP');
+          else if (key === 'arrowdown' || key === 's') nudgeAim('DOWN');
+          else if (key === 'c') {
+            state.curveEnabled = !state.curveEnabled;
+            updateHud();
+          } else if (key === 'k') {
+            state.knuckleEnabled = !state.knuckleEnabled;
+            updateHud();
+          } else if (key === 'r') {
+            startNewMatch();
+          } else if (key === ' ' || key === 'enter') {
+            if (state.phase === 'START' || state.phase === 'FINISHED') {
+              startNewMatch();
+            } else if (state.phase === 'AIMING') {
+              fireShot();
+            }
+          }
+        });
+      }
+
+      // -------------------- 主循环启动 --------------------
+      function mainLoop(now) {
+        if (!state.lastFrameTime) state.lastFrameTime = now;
+        const dtMs = Math.min(50, Math.max(0, now - state.lastFrameTime));
+        state.lastFrameTime = now;
+
+        updateSimulation(dtMs, now);
+        renderScene(now);
+        requestAnimationFrame(mainLoop);
+      }
+
+      sound.loadMute();
+      loadBestScore();
+      syncSelectorButtons();
+      updateHud();
+      resizeCanvas();
+      bindEvents();
+      requestAnimationFrame(mainLoop);
+    })();
+  </script>
+</body>
+</html>
